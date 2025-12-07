@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>20 Things Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .input-section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 15px;
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            pointer-events: none;
+        }
+        
+        input {
+            width: 100%;
+            padding: 15px 45px 15px 45px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .clear-btn {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #e0e0e0;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #666;
+            transition: background 0.2s;
+        }
+        
+        .clear-btn:hover {
+            background: #ccc;
+        }
+        
+        .clear-btn.show {
+            display: flex;
+        }
+        
+        .suggestions {
+            position: absolute;
+            top: 60px;
+            left: 20px;
+            right: 20px;
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            max-height: 250px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+        
+        .suggestions.show {
+            display: block;
+        }
+        
+        .suggestions-header {
+            padding: 10px 15px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 12px;
+            color: #666;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .suggestion-item {
+            padding: 12px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background 0.2s;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .suggestion-item::before {
+            content: "📋";
+            font-size: 16px;
+        }
+        
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+        
+        .suggestion-item:hover {
+            background: #f0f3ff;
+        }
+        
+        .suggestion-item:active {
+            background: #e0e7ff;
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        button:active {
+            transform: scale(0.98);
+        }
+        
+        .results {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: none;
+        }
+        
+        .results.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .results h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+        
+        .list-item {
+            padding: 12px;
+            margin-bottom: 8px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            font-size: 14px;
+            line-height: 1.5;
+            animation: fadeIn 0.3s ease forwards;
+            opacity: 0;
+        }
+        
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 20 Things Generator</h1>
+            <p>Generate a list of 20 items for any topic</p>
+        </div>
+        
+        <div class="input-section">
+            <div class="input-wrapper">
+                <span class="search-icon">🔍</span>
+                <input 
+                    type="text" 
+                    id="topic" 
+                    placeholder="Search or type any topic..."
+                    autocomplete="off"
+                >
+                <button class="clear-btn" id="clearBtn">×</button>
+            </div>
+            <div class="suggestions" id="suggestions"></div>
+            <button id="generate">Generate List</button>
+        </div>
+        
+        <div class="results" id="results">
+            <h2 id="resultTitle"></h2>
+            <div id="listContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        const listData = {
+            'books to read': ['1984 by George Orwell', 'To Kill a Mockingbird by Harper Lee', 'The Great Gatsby by F. Scott Fitzgerald', 'Pride and Prejudice by Jane Austen', 'The Catcher in the Rye by J.D. Salinger', 'Animal Farm by George Orwell', 'Lord of the Flies by William Golding', 'Harry Potter series by J.K. Rowling', 'The Hobbit by J.R.R. Tolkien', 'Brave New World by Aldous Huxley', 'Fahrenheit 451 by Ray Bradbury', 'The Alchemist by Paulo Coelho', 'Life of Pi by Yann Martel', 'The Book Thief by Markus Zusak', 'The Kite Runner by Khaled Hosseini', 'The Handmaid\'s Tale by Margaret Atwood', 'Sapiens by Yuval Noah Harari', 'Educated by Tara Westover', 'Atomic Habits by James Clear', 'Thinking, Fast and Slow by Daniel Kahneman'],
+            'travel destinations': ['Paris, France', 'Tokyo, Japan', 'New York City, USA', 'Barcelona, Spain', 'Rome, Italy', 'Bali, Indonesia', 'Santorini, Greece', 'Iceland', 'Maldives', 'Dubai, UAE', 'London, England', 'Sydney, Australia', 'Machu Picchu, Peru', 'Swiss Alps, Switzerland', 'Cairo, Egypt', 'Bangkok, Thailand', 'Amsterdam, Netherlands', 'Rio de Janeiro, Brazil', 'Bora Bora, French Polynesia', 'Cape Town, South Africa'],
+            'healthy snacks': ['Apple slices with almond butter', 'Greek yogurt with berries', 'Mixed nuts', 'Carrot sticks with hummus', 'Hard-boiled eggs', 'Fresh fruit smoothie', 'Celery with peanut butter', 'Trail mix', 'Edamame', 'Cherry tomatoes with mozzarella', 'Banana with dark chocolate', 'Air-popped popcorn', 'Avocado toast', 'Protein bars', 'Rice cakes with avocado', 'Cucumber slices', 'Roasted chickpeas', 'Chia seed pudding', 'Cottage cheese with fruit', 'Seaweed snacks'],
+            'exercises': ['Push-ups', 'Squats', 'Plank hold', 'Lunges', 'Burpees', 'Mountain climbers', 'Jumping jacks', 'Bicycle crunches', 'Pull-ups', 'Deadlifts', 'Bench press', 'Running', 'Swimming', 'Yoga', 'Jump rope', 'Box jumps', 'Kettlebell swings', 'Leg raises', 'Dumbbell rows', 'Wall sits'],
+            'movies': ['The Shawshank Redemption', 'The Godfather', 'The Dark Knight', 'Pulp Fiction', 'Forrest Gump', 'Inception', 'The Matrix', 'Goodfellas', 'Fight Club', 'Interstellar', 'The Lord of the Rings trilogy', 'Star Wars trilogy', 'Jurassic Park', 'Titanic', 'Avatar', 'The Avengers', 'Parasite', 'Joker', 'Get Out', 'Everything Everywhere All at Once'],
+            'hobbies': ['Reading', 'Painting', 'Photography', 'Cooking', 'Gardening', 'Writing', 'Playing music', 'Hiking', 'Cycling', 'Swimming', 'Knitting', 'Gaming', 'Collecting stamps', 'Bird watching', 'Woodworking', 'Drawing', 'Dancing', 'Yoga', 'Rock climbing', 'Pottery'],
+            'productivity tips': ['Use the Pomodoro Technique', 'Create a morning routine', 'Prioritize tasks with Eisenhower Matrix', 'Eliminate distractions', 'Take regular breaks', 'Set SMART goals', 'Use a task management app', 'Batch similar tasks together', 'Practice time blocking', 'Learn to say no', 'Automate repetitive tasks', 'Keep your workspace organized', 'Review goals weekly', 'Minimize multitasking', 'Get enough sleep', 'Exercise regularly', 'Eat healthy meals', 'Stay hydrated', 'Practice mindfulness', 'Track your time'],
+            'side hustles': ['Freelance writing', 'Virtual assistant', 'Graphic design', 'Social media management', 'Online tutoring', 'Photography', 'Web development', 'Dropshipping', 'Print on demand', 'Affiliate marketing', 'YouTube channel', 'Podcast hosting', 'E-commerce store', 'Dog walking', 'House cleaning', 'Food delivery', 'Ride-share driving', 'Handmade crafts on Etsy', 'Consulting', 'Online courses'],
+            'skills to learn': ['Coding/Programming', 'Public speaking', 'Digital marketing', 'Video editing', 'Graphic design', 'Data analysis', 'Foreign language', 'Copywriting', 'SEO optimization', 'Project management', 'Photography', 'Financial literacy', 'Negotiation', 'Time management', 'Excel/Spreadsheets', 'Content creation', 'Leadership', 'Critical thinking', 'Emotional intelligence', 'Speed reading'],
+            'budget meals': ['Spaghetti with marinara sauce', 'Rice and beans', 'Vegetable stir-fry', 'Grilled cheese sandwich', 'Egg fried rice', 'Lentil soup', 'Baked potatoes', 'Pasta with garlic and olive oil', 'Chicken and rice', 'Bean burritos', 'Oatmeal with fruit', 'Veggie quesadillas', 'Tuna salad sandwich', 'Tomato soup with bread', 'Scrambled eggs and toast', 'Peanut butter noodles', 'Fried egg sandwich', 'Rice paper rolls', 'Pancakes', 'Veggie pasta'],
+            'workout routines': ['Full body strength training', 'HIIT cardio', 'Upper body push day', 'Lower body leg day', 'Core and abs workout', 'Yoga flow', 'Cardio kickboxing', 'Pilates mat workout', 'Bodyweight circuit', 'Dumbbell routine', 'Resistance band workout', 'Swimming laps', 'Running intervals', 'Cycling endurance', 'CrossFit WOD', 'Stretching routine', 'Plyometric training', 'Boxing training', 'Stair climbing', 'Walk-run combo'],
+            'date ideas': ['Picnic in the park', 'Movie night at home', 'Cooking class together', 'Hiking adventure', 'Museum visit', 'Wine or beer tasting', 'Bookstore browsing', 'Arcade gaming', 'Beach sunset walk', 'Farmer\'s market', 'Mini golf', 'Concert or live music', 'Art gallery tour', 'Coffee shop hopping', 'Stargazing', 'Escape room', 'Pottery class', 'Food truck festival', 'Karaoke night', 'Volunteer together'],
+            'self care activities': ['Take a relaxing bath', 'Practice meditation', 'Journal your thoughts', 'Go for a nature walk', 'Read a good book', 'Listen to calming music', 'Do a face mask', 'Practice deep breathing', 'Get a massage', 'Light scented candles', 'Stretch or do yoga', 'Drink herbal tea', 'Watch your favorite show', 'Call a friend', 'Take a digital detox', 'Practice gratitude', 'Paint or draw', 'Get enough sleep', 'Cook a healthy meal', 'Declutter your space'],
+            'podcast topics': ['True crime stories', 'Business and entrepreneurship', 'Self-improvement', 'Comedy interviews', 'Science and technology', 'History deep dives', 'Mental health', 'Investing and finance', 'Pop culture commentary', 'Sports analysis', 'Personal development', 'Mystery and paranormal', 'Health and wellness', 'Politics and current events', 'Storytelling', 'Music industry', 'Relationships and dating', 'Food and cooking', 'Travel adventures', 'Book reviews'],
+            'gift ideas': ['Personalized photo album', 'Wireless earbuds', 'Cozy blanket', 'Gourmet coffee set', 'Succulent plant', 'Book by favorite author', 'Scented candles', 'Board game', 'Fitness tracker', 'Cooking gadget', 'Subscription box', 'Art supplies', 'Travel accessories', 'Skincare set', 'Portable charger', 'Puzzle set', 'Handwritten letter', 'Experience voucher', 'Quality water bottle', 'Customized jewelry'],
+            'morning routine': ['Wake up at consistent time', 'Drink glass of water', 'Make your bed', 'Light stretching or yoga', 'Meditation or breathing exercises', 'Cold shower', 'Healthy breakfast', 'Review daily goals', 'Exercise or workout', 'Journal or write', 'Read for 15 minutes', 'Listen to podcast', 'Gratitude practice', 'Plan your day', 'Skincare routine', 'Affirmations', 'Check calendar', 'Limit phone time', 'Get sunlight exposure', 'Prepare lunch'],
+            'study techniques': ['Pomodoro technique', 'Active recall', 'Spaced repetition', 'Mind mapping', 'Cornell note-taking', 'Feynman technique', 'Practice testing', 'Study groups', 'Teach someone else', 'Use flashcards', 'Summarize in own words', 'Create mnemonics', 'Color coding notes', 'Break into chunks', 'Use multiple resources', 'Take handwritten notes', 'Eliminate distractions', 'Study before sleep', 'Mix up subjects', 'Regular breaks'],
+            'room decor ideas': ['Fairy lights or string lights', 'Plants and succulents', 'Wall art or posters', 'Throw pillows', 'Cozy area rug', 'Floating shelves', 'Full-length mirror', 'Tapestry or wall hanging', 'LED strip lights', 'Photo collage wall', 'Decorative cushions', 'Bookshelf styling', 'Accent wall color', 'Desk organization', 'Window curtains', 'Bedside lamp', 'Storage baskets', 'Wall clock', 'Candles or diffuser', 'Bean bag chair'],
+            'phone apps': ['Spotify - Music streaming', 'WhatsApp - Messaging', 'Instagram - Social media', 'Google Maps - Navigation', 'Duolingo - Language learning', 'Headspace - Meditation', 'MyFitnessPal - Fitness tracking', 'Notion - Note-taking', 'Canva - Graphic design', 'Forest - Focus timer', 'Todoist - Task manager', 'Netflix - Streaming', 'Reddit - Community', 'YouTube - Videos', 'Splitwise - Expense sharing', 'Calm - Sleep & relaxation', 'Venmo - Payments', 'Audible - Audiobooks', 'Grammarly - Writing assistant', 'TikTok - Short videos'],
+            'life goals': ['Financial independence', 'Build meaningful relationships', 'Travel the world', 'Start a business', 'Buy a home', 'Learn new language', 'Get in shape', 'Write a book', 'Master a skill', 'Give back to community', 'Find work-life balance', 'Build emergency fund', 'Earn a degree', 'Mentor others', 'Overcome fear', 'Live debt-free', 'Create passive income', 'Develop spirituality', 'Leave a legacy', 'Be genuinely happy'],
+            'weekend activities': ['Brunch with friends', 'Farmers market visit', 'Hiking or nature walk', 'Movie marathon', 'Try new restaurant', 'Visit museum', 'Attend local event', 'Game night', 'Beach day', 'Cooking new recipe', 'Shopping trip', 'Spa day at home', 'Bike ride', 'Photography walk', 'Organize and clean', 'Start a project', 'Attend workshop', 'Concert or show', 'Picnic in park', 'Road trip'],
+            'study abroad destinations': ['London, UK', 'Paris, France', 'Barcelona, Spain', 'Tokyo, Japan', 'Sydney, Australia', 'Berlin, Germany', 'Amsterdam, Netherlands', 'Florence, Italy', 'Seoul, South Korea', 'Dublin, Ireland', 'Copenhagen, Denmark', 'Prague, Czech Republic', 'Singapore', 'Vienna, Austria', 'Edinburgh, Scotland', 'Buenos Aires, Argentina', 'Stockholm, Sweden', 'Auckland, New Zealand', 'Kyoto, Japan', 'Toronto, Canada'],
+            'budgeting tips': ['Track all expenses', 'Use 50/30/20 rule', 'Automate savings', 'Cut unnecessary subscriptions', 'Meal prep weekly', 'Use cashback apps', 'Set financial goals', 'Create emergency fund', 'Avoid impulse buying', 'Compare prices before buying', 'Use coupons and discounts', 'Buy generic brands', 'Negotiate bills', 'Limit eating out', 'Pay yourself first', 'Review spending monthly', 'Use budgeting app', 'Avoid credit card debt', 'Shop with list', 'Wait 24 hours before big purchases'],
+            'video games': ['The Legend of Zelda: Breath of the Wild', 'Red Dead Redemption 2', 'The Witcher 3', 'Minecraft', 'Grand Theft Auto V', 'God of War', 'The Last of Us', 'Elden Ring', 'Spider-Man', 'Skyrim', 'Dark Souls', 'Hades', 'Stardew Valley', 'Animal Crossing', 'Cyberpunk 2077', 'Fortnite', 'Call of Duty', 'FIFA', 'Among Us', 'Valorant'],
+            'mental health tips': ['Practice mindfulness daily', 'Talk to someone you trust', 'Exercise regularly', 'Get adequate sleep', 'Limit social media', 'Set healthy boundaries', 'Practice self-compassion', 'Keep a mood journal', 'Engage in hobbies', 'Spend time in nature', 'Connect with others', 'Seek professional help', 'Practice gratitude', 'Limit caffeine and alcohol', 'Create routines', 'Take breaks when needed', 'Express your feelings', 'Challenge negative thoughts', 'Do breathing exercises', 'Celebrate small wins'],
+            'fashion essentials': ['Classic white t-shirt', 'Well-fitted jeans', 'Little black dress', 'Leather jacket', 'White sneakers', 'Blazer', 'Trench coat', 'Black ankle boots', 'Quality handbag', 'Versatile belt', 'Neutral cardigan', 'Dark denim jacket', 'Simple watch', 'White button-down shirt', 'Black pants', 'Comfortable flats', 'Sunglasses', 'Scarf', 'Quality underwear', 'Statement jewelry piece']
+        };
+
+        const topicInput = document.getElementById('topic');
+        const generateBtn = document.getElementById('generate');
+        const results = document.getElementById('results');
+        const resultTitle = document.getElementById('resultTitle');
+        const listContainer = document.getElementById('listContainer');
+        const suggestionsDiv = document.getElementById('suggestions');
+        const clearBtn = document.getElementById('clearBtn');
+
+        const availableTopics = Object.keys(listData);
+
+        generateBtn.addEventListener('click', generateList);
+        
+        topicInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                suggestionsDiv.classList.remove('show');
+                generateList();
+            }
+        });
+
+        // Clear button
+        clearBtn.addEventListener('click', function() {
+            topicInput.value = '';
+            clearBtn.classList.remove('show');
+            showSuggestions(availableTopics);
+            topicInput.focus();
+        });
+
+        // Show/hide clear button
+        topicInput.addEventListener('input', function() {
+            const value = this.value.toLowerCase();
+            
+            if (value.length > 0) {
+                clearBtn.classList.add('show');
+                const filtered = availableTopics.filter(topic => 
+                    topic.toLowerCase().includes(value)
+                );
+                showSuggestions(filtered);
+            } else {
+                clearBtn.classList.remove('show');
+                showSuggestions(availableTopics);
+            }
+        });
+
+        topicInput.addEventListener('focus', function() {
+            if (this.value.length === 0) {
+                showSuggestions(availableTopics);
+            } else {
+                const value = this.value.toLowerCase();
+                const filtered = availableTopics.filter(topic => 
+                    topic.toLowerCase().includes(value)
+                );
+                showSuggestions(filtered);
+            }
+        });
+
+        // Hide suggestions when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!topicInput.contains(e.target) && !suggestionsDiv.contains(e.target)) {
+                suggestionsDiv.classList.remove('show');
+            }
+        });
+
+        function showSuggestions(topics) {
+            if (topics.length === 0) {
+                suggestionsDiv.innerHTML = '<div class="suggestions-header">No matching topics</div>';
+                suggestionsDiv.classList.add('show');
+                return;
+            }
+
+            const header = topicInput.value.length > 0 ? 'Matching Topics' : 'Popular Topics';
+            suggestionsDiv.innerHTML = `
+                <div class="suggestions-header">${header}</div>
+                ${topics.map(topic => 
+                    `<div class="suggestion-item" data-topic="${topic}">${topic}</div>`
+                ).join('')}
+            `;
+            
+            suggestionsDiv.classList.add('show');
+
+            // Add click handlers to suggestions
+            document.querySelectorAll('.suggestion-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    topicInput.value = this.dataset.topic;
+                    suggestionsDiv.classList.remove('show');
+                    clearBtn.classList.add('show');
+                    generateList();
+                });
+            });
+        }
+
+        generateBtn.addEventListener('click', generateList);
+        topicInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') generateList();
+        });
+
+        function generateList() {
+            const topic = topicInput.value.trim().toLowerCase();
+            
+            if (!topic) {
+                alert('Please enter a topic');
+                return;
+            }
+
+            // Find matching category
+            let items = listData[topic];
+            
+            // If exact match not found, search for partial match
+            if (!items) {
+                for (let key in listData) {
+                    if (key.includes(topic) || topic.includes(key)) {
+                        items = listData[key];
+                        break;
+                    }
+                }
+            }
+            
+            // Generate generic items if no match found
+            if (!items) {
+                items = Array.from({length: 20}, (_, i) => 
+                    `${topic.charAt(0).toUpperCase() + topic.slice(1)} option ${i + 1}`
+                );
+            }
+
+            results.classList.add('show');
+            resultTitle.textContent = `20 ${topic.charAt(0).toUpperCase() + topic.slice(1)}`;
+            
+            listContainer.innerHTML = items.map((item, i) => 
+                `<div class="list-item" style="animation-delay: ${i * 0.05}s">${i + 1}. ${item}</div>`
+            ).join('');
+        }
+
+        // Auto-suggest on focus
+        topicInput.addEventListener('blur', function() {
+            setTimeout(() => {
+                this.placeholder = "Search or type any topic...";
+            }, 200);
+        });
+    </script>
+</body>
+</html>
